@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        :root {
+            --background-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --on-background-color: #e0e0e0;
+            --on-surface-color: #ffffff;
+            --card-border-color: #2c2c2c;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--on-background-color);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--card-border-color);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: var(--on-surface-color);
+        }
+
+        .search-container {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        #search-input {
+            width: 50%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border-color);
+            background-color: var(--surface-color);
+            color: var(--on-background-color);
+            font-size: 1rem;
+        }
+
+        #search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .schedule {
+            margin-top: 20px;
+        }
+
+        .schedule-item {
+            background-color: var(--surface-color);
+            border-left: 5px solid var(--primary-color);
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .schedule-item.break {
+            border-left-color: #03dac6;
+        }
+
+        .schedule-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .schedule-item h2 {
+            margin: 0 0 10px 0;
+            color: var(--on-surface-color);
+        }
+
+        .schedule-item .meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .meta-item svg {
+            margin-right: 5px;
+        }
+
+        .schedule-item p {
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        .categories {
+            margin-top: 15px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks Today</h1>
+            <p>A one-day virtual conference for developers</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search by category (e.g., 'Cloud')">
+        </div>
+
+        <div id="schedule-container" class="schedule">
+            <!-- Schedule will be generated here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of Serverless",
+                speakers: ["Alice Johnson"],
+                categories: ["Serverless", "Cloud", "Architecture"],
+                duration: 60,
+                description: "A deep dive into the future of serverless computing, exploring new trends and technologies."
+            },
+            {
+                title: "Advanced Frontend Techniques",
+                speakers: ["Bob Williams", "Charlie Brown"],
+                categories: ["Frontend", "JavaScript", "Performance"],
+                duration: 60,
+                description: "Discover advanced techniques to build faster, more responsive, and scalable frontend applications."
+            },
+            {
+                title: "AI-Powered DevOps",
+                speakers: ["Diana Miller"],
+                categories: ["AI", "DevOps", "Automation"],
+                duration: 60,
+                description: "Learn how Artificial Intelligence is revolutionizing the DevOps landscape, from CI/CD to monitoring."
+            },
+            {
+                title: "Mastering Microservices Communication",
+                speakers: ["Eve Davis"],
+                categories: ["Microservices", "Architecture", "Backend"],
+                duration: 60,
+                description: "An exploration of patterns and best practices for effective communication between microservices."
+            },
+            {
+                title: "The Quantum Computing Threat",
+                speakers: ["Frank White"],
+                categories: ["Security", "Quantum", "Cryptography"],
+                duration: 60,
+                description: "Understand the implications of quantum computing on modern cryptography and how to prepare for it."
+            },
+            {
+                title: "Building Ethical AI",
+                speakers: ["Grace Green", "Henry Black"],
+                categories: ["AI", "Ethics"],
+                duration: 60,
+                description: "A critical discussion on the ethical considerations in building and deploying AI systems."
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const searchInput = document.getElementById('search-input');
+            const startTime = new Date();
+            startTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+            const formatTime = (date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const createSchedule = (filter = '') => {
+                scheduleContainer.innerHTML = '';
+                let currentTime = new Date(startTime);
+                let talkCounter = 0;
+
+                const filteredTalks = talks.filter(talk => 
+                    filter === '' || talk.categories.some(cat => cat.toLowerCase().includes(filter.toLowerCase()))
+                );
+
+                const scheduleItems = [];
+                // Generate schedule items including talks and breaks
+                for (let i = 0; i < talks.length; i++) {
+                    // Add lunch break after the 3rd talk
+                    if (i === 3) {
+                         scheduleItems.push({ type: 'break', title: 'Lunch Break', duration: 60 });
+                    }
+                    scheduleItems.push({type: 'talk', ...talks[i]});
+                }
+
+
+                scheduleItems.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('schedule-item');
+
+                    const startTimeStr = formatTime(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + item.duration);
+                    const endTimeStr = formatTime(currentTime);
+
+                    if (item.type === 'break') {
+                        itemDiv.classList.add('break');
+                        itemDiv.innerHTML = `
+                            <h2>${item.title}</h2>
+                            <div class="meta">
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                                    <span>${startTimeStr} - ${endTimeStr}</span>
+                                </div>
+                            </div>
+                        `;
+                    } else { // It's a talk
+                         if (filter !== '' && !item.categories.some(cat => cat.toLowerCase().includes(filter.toLowerCase()))) {
+                             // Skip this talk if it does not match the filter
+                         } else {
+                            itemDiv.innerHTML = `
+                                <h2>${item.title}</h2>
+                                <div class="meta">
+                                    <div class="meta-item">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                                        <span>${startTimeStr} - ${endTimeStr}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                        <span>${item.speakers.join(', ')}</span>
+                                    </div>
+                                </div>
+                                <p>${item.description}</p>
+                                <div class="categories">
+                                    ${item.categories.map(cat => `<span class="category-tag">${cat}</span>`).join('')}
+                                </div>
+                            `;
+                         }
+                    }
+                    
+                    if(itemDiv.innerHTML !== "") {
+                        scheduleContainer.appendChild(itemDiv);
+                    }
+                    
+                    // Add 10-minute break after each item unless it's the last one
+                    if(scheduleContainer.children.length > 0) {
+                         currentTime.setMinutes(currentTime.getMinutes() + 10);
+                    }
+                });
+            };
+
+            searchInput.addEventListener('keyup', (e) => {
+                createSchedule(e.target.value);
+            });
+
+            // Initial schedule creation
+            createSchedule();
+        });
+    </script>
+</body>
+</html>
